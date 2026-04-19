@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام تسجيل الطلاب / Student Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Tajawal:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f0f12;
+  --bg2: #16161c;
+  --surface: #1a1a22;
+  --surface2: #22222d;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #7c6ef7;
+  --accent2: #a599ff;
+  --accent-glow: rgba(124,110,247,0.25);
+  --gold: #e8c97a;
+  --green: #4ecb8d;
+  --red: #f06464;
+  --blue: #4db8f0;
+  --text: #e8e8f0;
+  --text2: #9090a8;
+  --text3: #5a5a70;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100vh; line-height: 1.6;
+}
+
+html[lang="en"] body { font-family: 'Inter', sans-serif; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+.layout { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  background: var(--bg2);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
+}
+html[dir="rtl"] .sidebar { border-left: 1px solid var(--border); }
+html[dir="ltr"] .sidebar { border-right: 1px solid var(--border); }
+
+.logo { padding: 1.75rem 1.5rem 1.25rem; border-bottom: 1px solid var(--border); }
+.logo-icon {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--accent), #5a4fd4);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; margin-bottom: 10px; box-shadow: 0 4px 20px var(--accent-glow);
+}
+.logo-title { font-size: 15px; font-weight: 600; }
+.logo-sub   { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.nav { padding: 1rem 0.75rem; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  cursor: pointer; font-size: 14px; color: var(--text2);
+  transition: all 0.15s; margin-bottom: 2px; border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--surface); color: var(--text); }
+.nav-item.active {
+  background: rgba(124,110,247,0.12); color: var(--accent2);
+  border-color: rgba(124,110,247,0.2); font-weight: 500;
+}
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+/* Language switcher */
+.lang-switch { padding: 1rem 0.75rem; border-top: 1px solid var(--border); }
+.lang-switch-label { font-size: 10px; color: var(--text3); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.06em; }
+.lang-btns { display: flex; gap: 6px; }
+.lang-btn {
+  flex: 1; padding: 7px 6px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border2); background: transparent; color: var(--text2);
+  font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+  font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.lang-btn:hover { background: var(--surface); color: var(--text); }
+.lang-btn.active { background: rgba(124,110,247,0.15); border-color: rgba(124,110,247,0.35); color: var(--accent2); }
+
+.sidebar-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); font-size: 11px; color: var(--text3); }
+
+/* Main */
+.main { background: var(--bg); overflow-y: auto; }
+.topbar {
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10;
+}
+.page-title { font-size: 17px; font-weight: 600; }
+.page-sub   { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.content { padding: 2rem; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* Card */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.25rem;
+}
+.card-title {
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1.25rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Form */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+
+label { font-size: 13px; font-weight: 500; color: var(--text2); }
+
+input, select, textarea {
+  background: var(--bg); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 10px 12px;
+  font-size: 14px; color: var(--text); font-family: inherit;
+  outline: none; transition: border-color 0.15s, box-shadow 0.15s; width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
+}
+input::placeholder { color: var(--text3); }
+select option { background: var(--bg2); }
+textarea { resize: vertical; min-height: 72px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 10px 20px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; font-family: inherit;
+  cursor: pointer; border: 1px solid var(--border2);
+  background: transparent; color: var(--text); transition: all 0.15s;
+}
+.btn:hover { background: var(--surface2); }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 16px var(--accent-glow); }
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn-danger-ghost { background: transparent; border-color: transparent; color: var(--red); padding: 5px 10px; font-size: 12px; }
+.btn-danger-ghost:hover { background: rgba(240,100,100,0.1); border-color: rgba(240,100,100,0.2); }
+
+/* Payment */
+.pay-toggle { display: flex; gap: 8px; }
+.pay-option {
+  flex: 1; padding: 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border2); background: var(--bg);
+  cursor: pointer; text-align: center; font-size: 13px; font-weight: 500;
+  color: var(--text2); transition: all 0.15s;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.pay-option .pay-icon { font-size: 18px; }
+.pay-option:hover { background: var(--surface); }
+.pay-option.active.cash    { border-color: var(--green);  background: rgba(78,203,141,0.08);  color: var(--green); }
+.pay-option.active.visa    { border-color: var(--blue);   background: rgba(77,184,240,0.08);  color: var(--blue); }
+.pay-option.active.install { border-color: var(--gold);   background: rgba(232,201,122,0.08); color: var(--gold); }
+.pay-extra { margin-top: 1rem; }
+.pay-extra.hidden { display: none; }
+
+/* Notification */
+.notification {
+  position: fixed; top: 1.5rem; left: 50%;
+  transform: translateX(-50%) translateY(-80px);
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 12px 20px;
+  font-size: 14px; z-index: 999;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  min-width: 260px; white-space: nowrap;
+}
+.notification.show { transform: translateX(-50%) translateY(0); }
+.notification.success { border-color: rgba(78,203,141,0.4); }
+.notification.error   { border-color: rgba(240,100,100,0.4); }
+
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.25rem; position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0;
+  width: 60px; height: 60px; opacity: 0.06;
+}
+html[dir="rtl"] .stat-card::before { right: 0; border-radius: 0 var(--radius) 0 60px; }
+html[dir="ltr"] .stat-card::before { left: 0;  border-radius: var(--radius) 0 60px 0; }
+.stat-card.purple::before { background: var(--accent); }
+.stat-card.green::before  { background: var(--green); }
+.stat-card.blue::before   { background: var(--blue); }
+.stat-card.gold::before   { background: var(--gold); }
+.stat-icon  { font-size: 22px; margin-bottom: 10px; }
+.stat-val   { font-size: 26px; font-weight: 700; }
+.stat-label { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* Search */
+.search-bar { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+.search-bar input  { flex: 1; }
+.search-bar select { width: 160px; }
+
+/* Student rows */
+.student-row {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 10px;
+  display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;
+  transition: border-color 0.15s;
+}
+.student-row:hover { border-color: var(--border2); }
+.student-name  { font-size: 15px; font-weight: 600; }
+.student-phone { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+.badge-purple { background: rgba(124,110,247,0.15); color: var(--accent2);  border: 1px solid rgba(124,110,247,0.25); }
+.badge-green  { background: rgba(78,203,141,0.12);  color: var(--green);    border: 1px solid rgba(78,203,141,0.2);  }
+.badge-blue   { background: rgba(77,184,240,0.12);  color: var(--blue);     border: 1px solid rgba(77,184,240,0.2);  }
+.badge-gold   { background: rgba(232,201,122,0.12); color: var(--gold);     border: 1px solid rgba(232,201,122,0.2); }
+.badge-gray   { background: rgba(144,144,168,0.1);  color: var(--text2);    border: 1px solid var(--border2);        }
+
+/* Bar charts */
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { font-size: 13px; color: var(--text2); width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[dir="rtl"] .bar-label { text-align: right; }
+html[dir="ltr"] .bar-label { text-align: left; }
+.bar-track { flex: 1; height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.bar-fill  { height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+.bar-count { font-size: 12px; color: var(--text3); width: 28px; }
+
+.empty { text-align: center; padding: 3rem; color: var(--text3); }
+.empty-icon { font-size: 40px; margin-bottom: 1rem; opacity: 0.4; }
+.empty-text { font-size: 14px; }
+
+.spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid var(--border2); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .form-grid  { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="notification" id="notif">
+  <span id="notif-icon">✓</span>
+  <span id="notif-text"></span>
+</div>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <div class="logo-title" data-i18n="appTitle">نظام الكورسات</div>
+      <div class="logo-sub"   data-i18n="appSub">إدارة الطلاب والمدفوعات</div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active" onclick="showPage('register',this)">
+        <span class="nav-icon">✏️</span>
+        <span data-i18n="navRegister">تسجيل طالب</span>
+      </div>
+      <div class="nav-item" onclick="showPage('students',this)">
+        <span class="nav-icon">👥</span>
+        <span data-i18n="navStudents">قائمة الطلاب</span>
+      </div>
+      <div class="nav-item" onclick="showPage('stats',this)">
+        <span class="nav-icon">📊</span>
+        <span data-i18n="navStats">الإحصائيات</span>
+      </div>
+    </nav>
+
+    <div class="lang-switch">
+      <div class="lang-switch-label" data-i18n="langLabel">اللغة / Language</div>
+      <div class="lang-btns">
+        <button class="lang-btn active" id="btn-ar" onclick="setLang('ar')">🇸🇦 عربي</button>
+        <button class="lang-btn"        id="btn-en" onclick="setLang('en')">🇬🇧 English</button>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">students.db</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="topbar-title"></div>
+        <div class="page-sub"   id="topbar-sub"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- Register -->
+      <div class="page active" id="page-register">
+        <div class="card">
+          <div class="card-title">📋 <span data-i18n="secBasic">البيانات الأساسية</span></div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label data-i18n="lblName">الاسم الكامل *</label>
+              <input type="text" id="f-name" data-ph="phName">
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblPhone">رقم الهاتف *</label>
+              <input type="text" id="f-phone" data-ph="phPhone">
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblEmail">البريد الإلكتروني</label>
+              <input type="email" id="f-email" placeholder="example@email.com">
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblAge">العمر</label>
+              <input type="number" id="f-age" placeholder="18" min="5" max="99">
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblNationality">الجنسية</label>
+              <input type="text" id="f-nationality" data-ph="phNationality">
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblPassport">رقم الجواز / الهوية</label>
+              <input type="text" id="f-passport" data-ph="phPassport">
+            </div>
+            <div class="form-group full">
+              <label data-i18n="lblCourse">الكورس *</label>
+              <select id="f-course">
+                <option value="" data-i18n="optSelectCourse">-- اختر الكورس --</option>
+                <option>Python Programming / برمجة Python</option>
+                <option>Graphic Design / تصميم جرافيك</option>
+                <option>Digital Marketing / تسويق رقمي</option>
+                <option>Advanced Excel / Excel متقدم</option>
+                <option>Web Development / تطوير مواقع</option>
+                <option>Photoshop & Illustrator / فوتوشوب</option>
+                <option>Business Management / إدارة أعمال</option>
+                <option>English Language / لغة إنجليزية</option>
+                <option>Accounting / محاسبة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblDate">تاريخ التسجيل *</label>
+              <input type="date" id="f-date">
+            </div>
+            <div class="form-group">
+              <label data-i18n="lblAmount">المبلغ الإجمالي *</label>
+              <input type="number" id="f-amount" placeholder="500" min="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">💳 <span data-i18n="secPayment">طريقة الدفع</span></div>
+          <div class="pay-toggle">
+            <div class="pay-option cash"    onclick="selectPayment('cash')">
+              <span class="pay-icon">💵</span>
+              <span data-i18n="payCash">كاش</span>
+            </div>
+            <div class="pay-option visa"    onclick="selectPayment('visa')">
+              <span class="pay-icon">💳</span>
+              <span data-i18n="payVisa">فيزا / بطاقة</span>
+            </div>
+            <div class="pay-option install" onclick="selectPayment('installment')">
+              <span class="pay-icon">📅</span>
+              <span data-i18n="payInstall">تقسيط</span>
+            </div>
+          </div>
+          <input type="hidden" id="f-payment" value="">
+
+          <div class="pay-extra hidden" id="pay-extra-visa">
+            <div class="form-group" style="max-width:250px;margin-top:1rem">
+              <label data-i18n="lblCard">آخر 4 أرقام من البطاقة</label>
+              <input type="text" id="f-card" placeholder="1234" maxlength="4">
+            </div>
+          </div>
+
+          <div class="pay-extra hidden" id="pay-extra-install">
+            <div class="form-grid" style="margin-top:1rem;grid-template-columns:1fr 1fr 1fr">
+              <div class="form-group">
+                <label data-i18n="lblInstCount">عدد الأقساط</label>
+                <input type="number" id="f-inst-count" placeholder="3" min="2" max="36">
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblInstVal">قيمة كل قسط</label>
+                <input type="number" id="f-inst-val" placeholder="200">
+              </div>
+              <div class="form-group">
+                <label data-i18n="lblInstDate">تاريخ أول قسط</label>
+                <input type="date" id="f-inst-date">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📝 <span data-i18n="secNotes">ملاحظات</span></div>
+          <textarea id="f-notes" data-ph="phNotes"></textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:0.25rem">
+          <button class="btn btn-primary" id="submit-btn" onclick="submitForm()">
+            <span>💾</span> <span data-i18n="btnSave">حفظ التسجيل</span>
+          </button>
+          <button class="btn" onclick="clearForm()">
+            <span data-i18n="btnClear">مسح الحقول</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Students -->
+      <div class="page" id="page-students">
+        <div class="search-bar">
+          <input type="text" id="search-q" oninput="loadStudents()">
+          <select id="filter-pay" onchange="loadStudents()">
+            <option value="" data-i18n="optAllPayments">كل طرق الدفع</option>
+            <option value="cash"        data-i18n="payCash">كاش</option>
+            <option value="visa"        data-i18n="payVisa">فيزا</option>
+            <option value="installment" data-i18n="payInstall">تقسيط</option>
+          </select>
+          <select id="filter-course" onchange="loadStudents()">
+            <option value="" data-i18n="optAllCourses">كل الكورسات</option>
+          </select>
+        </div>
+        <div id="students-list"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="page" id="page-stats">
+        <div class="stats-grid" id="stats-cards"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+          <div class="card">
+            <div class="card-title">📚 <span data-i18n="chartCourses">الكورسات</span></div>
+            <div id="chart-courses"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">💰 <span data-i18n="chartPayment">طرق الدفع</span></div>
+            <div id="chart-payment"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:1.25rem">
+          <div class="card-title">📅 <span data-i18n="chartMonthly">التسجيلات الشهرية</span></div>
+          <div id="chart-monthly"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ═══════════════════════════════════════════════
+// TRANSLATIONS
+// ═══════════════════════════════════════════════
+const STRINGS = {
+  ar: {
+    appTitle:'نظام الكورسات', appSub:'إدارة الطلاب والمدفوعات',
+    navRegister:'تسجيل طالب', navStudents:'قائمة الطلاب', navStats:'الإحصائيات',
+    langLabel:'اللغة / Language',
+    secBasic:'البيانات الأساسية', secPayment:'طريقة الدفع', secNotes:'ملاحظات',
+    lblName:'الاسم الكامل *', lblPhone:'رقم الهاتف *', lblEmail:'البريد الإلكتروني',
+    lblAge:'العمر', lblNationality:'الجنسية', lblPassport:'رقم الجواز / الهوية',
+    lblCourse:'الكورس *', lblDate:'تاريخ التسجيل *', lblAmount:'المبلغ الإجمالي *',
+    lblCard:'آخر 4 أرقام من البطاقة',
+    lblInstCount:'عدد الأقساط', lblInstVal:'قيمة كل قسط', lblInstDate:'تاريخ أول قسط',
+    payCash:'كاش', payVisa:'فيزا / بطاقة', payInstall:'تقسيط',
+    btnSave:'حفظ التسجيل', btnClear:'مسح الحقول',
+    optSelectCourse:'-- اختر الكورس --', optAllPayments:'كل طرق الدفع', optAllCourses:'كل الكورسات',
+    phName:'مثال: أحمد محمد علي', phPhone:'05XXXXXXXX',
+    phNationality:'مثال: سعودي، مصري، أمريكي...', phPassport:'A1234567',
+    phNotes:'أي ملاحظات إضافية...', phSearch:'🔍  ابحث باسم أو هاتف أو كورس...',
+    pgRegTitle:'تسجيل طالب جديد', pgRegSub:'أدخل بيانات الطالب وطريقة الدفع',
+    pgStuTitle:'قائمة الطلاب', pgStuSub:'عرض وإدارة جميع الطلاب المسجلين',
+    pgStaTitle:'الإحصائيات', pgStaSub:'ملخص شامل لأداء الكورسات والإيرادات',
+    statTotal:'إجمالي الطلاب', statRevenue:'إجمالي الإيرادات',
+    statCourses:'عدد الكورسات', statMonthly:'تسجيلات هذا الشهر',
+    chartCourses:'الكورسات', chartPayment:'طرق الدفع', chartMonthly:'التسجيلات الشهرية',
+    empty:'لا توجد نتائج مطابقة', noData:'لا بيانات',
+    connErr:'تعذر الاتصال بالسيرفر', statsErr:'تعذر تحميل الإحصائيات',
+    confirmDel:'هل أنت متأكد من حذف بيانات', deletedPre:'تم حذف',
+    savedPre:'تم تسجيل', savedSuf:'بنجاح 🎉',
+    savingTxt:'جاري الحفظ...', requiredErr:'يرجى ملء جميع الحقول الإلزامية (*)',
+    plCash:'💵 كاش', plVisa:'💳 فيزا', plInstall:'📅 تقسيط',
+    ageWord:'العمر:', cardWord:'بطاقة', instWord:'أقساط',
+    delBtn:'🗑 حذف', noteIcon:'📌',
+  },
+  en: {
+    appTitle:'Course System', appSub:'Student & Payment Management',
+    navRegister:'Register Student', navStudents:'Student List', navStats:'Statistics',
+    langLabel:'اللغة / Language',
+    secBasic:'Basic Information', secPayment:'Payment Method', secNotes:'Notes',
+    lblName:'Full Name *', lblPhone:'Phone Number *', lblEmail:'Email Address',
+    lblAge:'Age', lblNationality:'Nationality', lblPassport:'Passport / ID Number',
+    lblCourse:'Course *', lblDate:'Registration Date *', lblAmount:'Total Amount *',
+    lblCard:'Last 4 digits of card',
+    lblInstCount:'No. of installments', lblInstVal:'Amount per installment', lblInstDate:'First installment date',
+    payCash:'Cash', payVisa:'Visa / Card', payInstall:'Installment',
+    btnSave:'Save Registration', btnClear:'Clear Fields',
+    optSelectCourse:'-- Select Course --', optAllPayments:'All Payment Methods', optAllCourses:'All Courses',
+    phName:'e.g. John Smith', phPhone:'+1 555 000 0000',
+    phNationality:'e.g. American, British, Egyptian...', phPassport:'A1234567',
+    phNotes:'Any additional notes...', phSearch:'🔍  Search by name, phone or course...',
+    pgRegTitle:'Register New Student', pgRegSub:'Enter student details and payment method',
+    pgStuTitle:'Student List', pgStuSub:'View and manage all registered students',
+    pgStaTitle:'Statistics', pgStaSub:'Full overview of courses and revenue',
+    statTotal:'Total Students', statRevenue:'Total Revenue',
+    statCourses:'No. of Courses', statMonthly:'This Month',
+    chartCourses:'Courses', chartPayment:'Payment Methods', chartMonthly:'Monthly Registrations',
+    empty:'No matching results', noData:'No data',
+    connErr:'Could not connect to server', statsErr:'Could not load statistics',
+    confirmDel:'Are you sure you want to delete', deletedPre:'Deleted',
+    savedPre:'', savedSuf:'registered successfully 🎉',
+    savingTxt:'Saving...', requiredErr:'Please fill all required fields (*)',
+    plCash:'💵 Cash', plVisa:'💳 Visa', plInstall:'📅 Installment',
+    ageWord:'Age:', cardWord:'Card', instWord:'installments',
+    delBtn:'🗑 Delete', noteIcon:'📌',
+  }
+};
+
+// ═══════════════════════════════════════════════
+// LANG ENGINE
+// ═══════════════════════════════════════════════
+let lang = localStorage.getItem('lang') || 'ar';
+
+function s(k) { return STRINGS[lang][k] || k; }
+
+function setLang(l) {
+  lang = l;
+  localStorage.setItem('lang', l);
+  const html = document.documentElement;
+  html.lang = l;
+  html.dir  = l === 'ar' ? 'rtl' : 'ltr';
+
+  document.getElementById('btn-ar').classList.toggle('active', l === 'ar');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+
+  // static text
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = STRINGS[l][el.dataset.i18n];
+    if (v !== undefined) el.textContent = v;
+  });
+
+  // placeholders
+  document.querySelectorAll('[data-ph]').forEach(el => {
+    const v = STRINGS[l][el.dataset.ph];
+    if (v !== undefined) el.placeholder = v;
+  });
+
+  document.getElementById('search-q').placeholder = s('phSearch');
+
+  // re-render active page dynamic content
+  const active = document.querySelector('.page.active')?.id?.replace('page-','');
+  if (active) updateTopbar(active);
+  if (active === 'students') loadStudents();
+  if (active === 'stats')    loadStats();
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+const PAGE_META = {
+  register: ['pgRegTitle','pgRegSub'],
+  students: ['pgStuTitle','pgStuSub'],
+  stats:    ['pgStaTitle','pgStaSub'],
+};
+
+function updateTopbar(name) {
+  const [tk, sk] = PAGE_META[name] || ['',''];
+  document.getElementById('topbar-title').textContent = s(tk);
+  document.getElementById('topbar-sub').textContent   = s(sk);
+}
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  el.classList.add('active');
+  updateTopbar(name);
+  if (name === 'students') loadStudents();
+  if (name === 'stats')    loadStats();
+}
+
+// ═══════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════
+function notify(msg, type = 'success') {
+  const el = document.getElementById('notif');
+  document.getElementById('notif-text').textContent = msg;
+  document.getElementById('notif-icon').textContent = type === 'success' ? '✓' : '✕';
+  el.className = 'notification ' + type;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+// ═══════════════════════════════════════════════
+// PAYMENT
+// ═══════════════════════════════════════════════
+function selectPayment(type) {
+  document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('active'));
+  document.querySelector(`.pay-option.${type === 'installment' ? 'install' : type}`).classList.add('active');
+  document.getElementById('f-payment').value = type;
+  document.getElementById('pay-extra-visa').classList.toggle('hidden',    type !== 'visa');
+  document.getElementById('pay-extra-install').classList.toggle('hidden', type !== 'installment');
+}
+
+// ═══════════════════════════════════════════════
+// FORM
+// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+// SUPABASE & FORM
+// ═══════════════════════════════════════════════
+const SUPABASE_URL = 'https://hrxkbwlwhewmgraqcfia.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhyeGtid2x3aGV3bWdyYXFjZmlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MTI5NDksImV4cCI6MjA5MjE4ODk0OX0.oJ3a52XKU16bclaCAzcduTyUBja73ZUjHIMiVkzhi-o';
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function submitForm() {
+  const name    = document.getElementById('f-name').value.trim();
+  const phone   = document.getElementById('f-phone').value.trim();
+  const course  = document.getElementById('f-course').value;
+  const date    = document.getElementById('f-date').value;
+  const payment = document.getElementById('f-payment').value;
+  const amount  = document.getElementById('f-amount').value;
+
+  if (!name || !phone || !course || !date || !payment || !amount) {
+    notify(s('requiredErr'), 'error'); return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.innerHTML = `<span class="spinner"></span> ${s('savingTxt')}`;
+  btn.disabled = true;
+
+  const body = {
+    name, phone,
+    email:       document.getElementById('f-email').value.trim() || null,
+    age:         document.getElementById('f-age').value || null,
+    nationality: document.getElementById('f-nationality').value.trim() || null,
+    passport:    document.getElementById('f-passport').value.trim() || null,
+    course, reg_date: date, payment,
+    amount: parseFloat(amount),
+    notes: document.getElementById('f-notes').value.trim() || null
+  };
+
+  if (payment === 'visa')
+    body.card_last4 = document.getElementById('f-card').value || null;
+
+  if (payment === 'installment') {
+    body.inst_count      = document.getElementById('f-inst-count').value || null;
+    body.inst_value      = document.getElementById('f-inst-val').value || null;
+    body.inst_first_date = document.getElementById('f-inst-date').value || null;
+  }
+
+  try {
+    const { error } = await db.from('students').insert([body]);
+    
+    if (!error) {
+      notify(`${s('savedPre')} ${name} ${s('savedSuf')}`);
+      clearForm();
+    } else { 
+      notify('Database Error', 'error'); 
+      console.error(error);
+    }
+  } catch(e) { notify(s('connErr'), 'error'); }
+
+  btn.innerHTML = `<span>💾</span> ${s('btnSave')}`;
+  btn.disabled = false;
+}
+
+function clearForm() {
+  ['f-name','f-phone','f-email','f-age','f-nationality','f-passport',
+   'f-course','f-amount','f-notes','f-card','f-inst-count','f-inst-val','f-inst-date']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('f-payment').value = '';
+  document.querySelectorAll('.pay-option').forEach(o => o.classList.remove('active'));
+  document.getElementById('pay-extra-visa').classList.add('hidden');
+  document.getElementById('pay-extra-install').classList.add('hidden');
+}
+
+// ═══════════════════════════════════════════════
+// STUDENTS LIST
+// ═══════════════════════════════════════════════
+async function loadStudents() {
+  const q   = document.getElementById('search-q').value;
+  const pay = document.getElementById('filter-pay').value;
+  const crs = document.getElementById('filter-course').value;
+
+  const list = document.getElementById('students-list');
+  list.innerHTML = '<div style="padding:2rem;text-align:center"><span class="spinner"></span></div>';
+
+  try {
+    let query = db.from('students').select('*').order('id', { ascending: false });
+
+    if (q) {
+      query = query.or(`name.ilike.%${q}%,phone.ilike.%${q}%,course.ilike.%${q}%`);
+    }
+    if (pay) query = query.eq('payment', pay);
+    if (crs) query = query.eq('course', crs);
+
+    const { data: students, error } = await query;
+    if (error) throw error;
+
+    // course filter
+    const courseSet = new Set(students.map(st => st.course));
+    const cfEl = document.getElementById('filter-course');
+    const cur  = cfEl.value;
+    cfEl.innerHTML = `<option value="">${s('optAllCourses')}</option>` +
+      [...courseSet].map(c => `<option${c===cur?' selected':''}>${c}</option>`).join('');
+
+    if (!students.length) {
+      list.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">${s('empty')}</div></div>`;
+      return;
+    }
+
+    const payMap = {
+      cash:        [s('plCash'),    'badge-green'],
+      visa:        [s('plVisa'),    'badge-blue'],
+      installment: [s('plInstall'), 'badge-gold']
+    };
+
+    list.innerHTML = students.map(st => {
+      const [pLabel, pClass] = payMap[st.payment] || [st.payment, 'badge-gray'];
+      const cardInfo  = st.payment === 'visa' && st.card_last4
+        ? ` · ${s('cardWord')} ****${st.card_last4}` : '';
+      const instInfo  = st.payment === 'installment' && st.inst_count
+        ? `<span class="badge badge-gray">${st.inst_count} ${s('instWord')} × ${Number(st.inst_value).toLocaleString()}</span>` : '';
+      const natBadge  = st.nationality
+        ? `<span class="badge badge-gray">🌍 ${st.nationality}</span>` : '';
+      const passBadge = st.passport
+        ? `<span class="badge badge-gray">🪪 ${st.passport}</span>` : '';
+
+      return `
+        <div class="student-row">
+          <div>
+            <div class="student-name">${st.name}</div>
+            <div class="student-phone">${st.phone}${st.email?' · '+st.email:''}${st.age?' · '+s('ageWord')+' '+st.age:''}</div>
+            <div class="meta-row">
+              <span class="badge badge-purple">🎓 ${st.course}</span>
+              <span class="badge ${pClass}">${pLabel}${cardInfo}</span>
+              ${instInfo}
+              ${natBadge}${passBadge}
+              <span class="badge badge-gray">📅 ${st.reg_date}</span>
+              <span class="badge badge-gray">💰 ${Number(st.amount).toLocaleString()}</span>
+            </div>
+            ${st.notes?`<div style="font-size:12px;color:var(--text3);margin-top:8px">${s('noteIcon')} ${st.notes}</div>`:''}
+          </div>
+          <button class="btn btn-danger-ghost"
+            onclick="deleteStudent(${st.id},'${st.name.replace(/'/g,"\\'")}')">
+            ${s('delBtn')}
+          </button>
+        </div>`;
+    }).join('');
+
+  } catch(e) {
+    console.error(e);
+    list.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><div class="empty-text">${s('connErr')}</div></div>`;
+  }
+}
+
+async function deleteStudent(id, name) {
+  if (!confirm(`${s('confirmDel')} ${name}?`)) return;
+  try {
+    await db.from('students').delete().eq('id', id);
+    notify(`${s('deletedPre')} ${name}`);
+    loadStudents();
+  } catch(e) { notify('Error', 'error'); }
+}
+
+// ═══════════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════════
+async function loadStats() {
+  try {
+    const { data: students, error } = await db.from('students').select('*');
+    if (error) throw error;
+
+    let total = students.length;
+    let revenue = 0;
+    let byCourseMap = {};
+    let byPaymentMap = {};
+    let monthlyMap = {};
+
+    students.forEach(s => {
+      revenue += parseFloat(s.amount) || 0;
+      byCourseMap[s.course] = (byCourseMap[s.course] || 0) + 1;
+
+      if (!byPaymentMap[s.payment]) byPaymentMap[s.payment] = { payment: s.payment, count: 0, total: 0 };
+      byPaymentMap[s.payment].count += 1;
+      byPaymentMap[s.payment].total += parseFloat(s.amount) || 0;
+
+      if (s.reg_date) {
+        const month = s.reg_date.substring(0, 7);
+        if (!monthlyMap[month]) monthlyMap[month] = { month, count: 0, revenue: 0 };
+        monthlyMap[month].count += 1;
+        monthlyMap[month].revenue += parseFloat(s.amount) || 0;
+      }
+    });
+
+    const data = {
+      total,
+      revenue,
+      byCourse: Object.keys(byCourseMap).map(c => ({ course: c, count: byCourseMap[c] })).sort((a,b) => b.count - a.count),
+      byPayment: Object.values(byPaymentMap),
+      monthly: Object.values(monthlyMap).sort((a,b) => b.month.localeCompare(a.month)).slice(0, 12)
+    };
+
+    document.getElementById('stats-cards').innerHTML = `
+      <div class="stat-card purple">
+        <div class="stat-icon">👥</div>
+        <div class="stat-val">${data.total}</div>
+        <div class="stat-label">${s('statTotal')}</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">💰</div>
+        <div class="stat-val">${Number(data.revenue).toLocaleString()}</div>
+        <div class="stat-label">${s('statRevenue')}</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">📚</div>
+        <div class="stat-val">${data.byCourse.length}</div>
+        <div class="stat-label">${s('statCourses')}</div>
+      </div>
+      <div class="stat-card gold">
+        <div class="stat-icon">📅</div>
+        <div class="stat-val">${data.monthly[0]?.count ?? 0}</div>
+        <div class="stat-label">${s('statMonthly')}</div>
+      </div>`;
+
+    const maxC = Math.max(...data.byCourse.map(c => c.count), 1);
+    document.getElementById('chart-courses').innerHTML =
+      data.byCourse.slice(0,7).map(c => `
+        <div class="bar-row">
+          <div class="bar-label">${c.course}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(c.count/maxC*100)}%"></div></div>
+          <div class="bar-count">${c.count}</div>
+        </div>`).join('') ||
+      `<div style="color:var(--text3);font-size:13px">${s('noData')}</div>`;
+
+    const payColors = { cash:'var(--green)', visa:'var(--blue)', installment:'var(--gold)' };
+    const payLabels = { cash: s('plCash'), visa: s('plVisa'), installment: s('plInstall') };
+    const maxP = Math.max(...data.byPayment.map(p => p.count), 1);
+    document.getElementById('chart-payment').innerHTML =
+      data.byPayment.map(p => `
+        <div class="bar-row">
+          <div class="bar-label">${payLabels[p.payment] || p.payment}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(p.count/maxP*100)}%;background:${payColors[p.payment]||'var(--accent)'}"></div></div>
+          <div class="bar-count">${p.count}</div>
+        </div>`).join('') ||
+      `<div style="color:var(--text3);font-size:13px">${s('noData')}</div>`;
+
+    const maxM = Math.max(...data.monthly.map(m => m.count), 1);
+    document.getElementById('chart-monthly').innerHTML =
+      data.monthly.slice(0,8).reverse().map(m => `
+        <div class="bar-row">
+          <div class="bar-label">${m.month}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(m.count/maxM*100)}%"></div></div>
+          <div class="bar-count">${m.count}</div>
+        </div>`).join('') ||
+      `<div style="color:var(--text3);font-size:13px">${s('noData')}</div>`;
+
+  } catch(e) {
+    document.getElementById('stats-cards').innerHTML =
+      `<div class="empty"><div class="empty-text">${s('statsErr')}</div></div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+setLang(lang);
+updateTopbar('register');
+</script>
+</body>
+</html>
